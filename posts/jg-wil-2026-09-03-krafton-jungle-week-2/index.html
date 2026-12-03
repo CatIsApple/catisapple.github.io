@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ko" class="reader-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="10개 문제의 풀이를 작성하며 Python 기초부터 백트래킹, 복잡도, 이분 탐색과 머지 정렬까지 학습한 기록."><meta name="author" content="김다온"><meta property="og:site_name" content="daon.log"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="크래프톤 정글 2주차 | daon.log"><meta property="og:description" content="10개 문제의 풀이를 작성하며 Python 기초부터 백트래킹, 복잡도, 이분 탐색과 머지 정렬까지 학습한 기록."><meta property="og:type" content="article"><meta property="og:image" content="https://catisapple.github.io/media/jungle/posts/wil-2026-09-03.webp"><link rel="canonical" href="https://catisapple.github.io/posts/jg-wil-2026-09-03-krafton-jungle-week-2/"><link rel="icon" href="data:,"><title>크래프톤 정글 2주차 | daon.log</title><link rel="stylesheet" href="/_astro/SiteHead.DahNfjIO.css"><link rel="stylesheet" href="/_astro/_..BTqVHS17.css"></head><body class="reader-page"><main class="reader-shell"><a class="reader-back" href="/?section=jungle#articles" aria-label="이전 화면으로 돌아가기" title="뒤로 가기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><article class="reader-article" aria-labelledby="reader-title"><header class="reader-header"><div class="article-meta"><span>WIL</span><time datetime="2026-09-03">2026.09.03</time></div><h1 id="reader-title">크래프톤 정글 2주차</h1></header><details class="reader-mobile-toc"><summary>목차<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><nav aria-label="글 목차"><ol class="reader-toc-list"><li><a href="#이번-주-학습" data-reader-target="이번-주-학습">이번 주 학습</a></li><li><a href="#주요-문제" data-reader-target="주요-문제">주요 문제</a></li><li><a href="#이번-주에-배운-것" data-reader-target="이번-주에-배운-것">이번 주에 배운 것</a></li><li><a href="#csapp" data-reader-target="csapp">CS:APP</a></li><li><a href="#3주차-목표" data-reader-target="3주차-목표">3주차 목표</a></li></ol></nav></details><img class="reader-cover" src="/media/jungle/posts/wil-2026-09-03.webp" alt="" width="1920" height="1083" decoding="async"><div class="reader-prose"><h2 id="이번-주-학습">이번 주 학습</h2>
+<p>이번 주에는 총 10개 문제의 풀이를 작성하며 Python 기초 문법부터 완전 탐색, 재귀, 백트래킹, 시간 복잡도, 이분 탐색, 분할 정복과 머지 정렬까지 학습했다.</p>
+<p>힌트와 정답을 먼저 보지 않고 문제를 직접 풀었고, 구현이 막히는 지점에서는 실행 흐름과 인덱스의 변화를 하나씩 확인했다.</p>
+<h2 id="주요-문제">주요 문제</h2>
+<table>
+<thead>
+<tr>
+<th>문제</th>
+<th>학습 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic 01 · <code>01_string.py</code></td>
+<td>회문 판별</td>
+</tr>
+<tr>
+<td>Basic 02 · <code>02_array.py</code></td>
+<td>2차원 배열 90도 회전</td>
+</tr>
+<tr>
+<td>Basic 03 · <code>03_python_dict.py</code></td>
+<td>리스트와 딕셔너리로 평균 이상 학생 찾기</td>
+</tr>
+<tr>
+<td>Basic 04 · <code>04_brute_force.py</code></td>
+<td>완전 탐색으로 두 수의 합 찾기</td>
+</tr>
+<tr>
+<td>Basic 05 · <code>05_recursion.py</code></td>
+<td>재귀로 팩토리얼과 피보나치 구현</td>
+</tr>
+<tr>
+<td>Basic 06 · <code>06_backtracking.py</code></td>
+<td>백트래킹으로 조합 생성</td>
+</tr>
+<tr>
+<td>Basic 07 · <code>07_complexity.py</code></td>
+<td>세 가지 복잡도로 중복 원소 탐색</td>
+</tr>
+<tr>
+<td>Basic 10 · <code>10_binary_search.py</code></td>
+<td>이분 탐색 구현</td>
+</tr>
+<tr>
+<td>Basic 11 · <code>11_divide_conquer.py</code></td>
+<td>분할 정복으로 배열의 최댓값 찾기</td>
+</tr>
+<tr>
+<td>Advanced 02 · <code>02_merge_sort.py</code></td>
+<td>머지 정렬 구현</td>
+</tr>
+</tbody>
+</table>
+<h2 id="이번-주에-배운-것">이번 주에 배운 것</h2>
+<p>문자열과 배열 문제를 풀며 Python의 기본 문법과 인덱스 처리 방식을 익혔다. 딕셔너리 문제에서는 컴프리헨션을 활용했고, 완전 탐색 문제에서는 이중 반복문의 실행 순서를 직접 따라가며 로직을 구현했다.</p>
+<p>재귀와 백트래킹에서는 함수 호출이 쌓이고 돌아오는 구조를 학습했다. 특히 <code>06_backtracking.py</code>는 14시간 넘게 붙잡고 해결하면서 재귀 흐름과 종료 조건을 더 깊게 이해할 수 있었다.</p>
+<p>Complexity 문제를 통해 Big O와 시간 복잡도·공간 복잡도의 관계를 처음 배웠다. 7-1은 브루트포스, 7-2는 <code>set()</code>, 7-3은 기수 정렬을 활용해 풀었다. 기수 정렬을 구현하면서 <code>zfill()</code>, <code>extend()</code>, <code>set()</code> 등 Python 내장 함수의 활용 방식도 함께 익혔다.</p>
+<p>이후 정렬된 배열에서 탐색 범위를 절반씩 줄이는 이분 탐색을 구현했다. 분할 정복으로 배열의 최댓값을 찾고, 배열을 나눈 뒤 다시 병합하는 머지 정렬도 학습했다.</p>
+<h2 id="csapp">CS:APP</h2>
+<p>알고리즘 문제 풀이에 많은 시간을 사용하면서 이번 주에는 CS:APP을 읽지 못했다. 다음 주에는 알고리즘 학습을 이어가면서 CS:APP 1장에 더 집중할 계획이다.</p>
+<h2 id="3주차-목표">3주차 목표</h2>
+<ul>
+<li>CS:APP 1장을 완전히 해석하고 이해하기</li>
+<li>1장에 나오는 핵심 키워드를 깊게 학습하고 정리하기</li>
+<li>알고리즘 문제 풀이를 계속 이어가기</li>
+</ul></div></article><aside class="reader-rail"><nav aria-labelledby="reader-toc-title"><p id="reader-toc-title">목차</p><ol class="reader-toc-list"><li><a href="#이번-주-학습" data-reader-target="이번-주-학습">이번 주 학습</a></li><li><a href="#주요-문제" data-reader-target="주요-문제">주요 문제</a></li><li><a href="#이번-주에-배운-것" data-reader-target="이번-주에-배운-것">이번 주에 배운 것</a></li><li><a href="#csapp" data-reader-target="csapp">CS:APP</a></li><li><a href="#3주차-목표" data-reader-target="3주차-목표">3주차 목표</a></li></ol></nav></aside></main><script type="module">var e=document.querySelector(`.reader-back`),t=document.referrer&&new URL(document.referrer);e&&t&&t.origin===location.origin&&t.pathname!==location.pathname&&(e.href=t.href,e.addEventListener(`click`,e=>{e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||history.length<=1||(e.preventDefault(),history.back())}));var n=Array.from(document.querySelectorAll(`[data-reader-target]`)),r=new Map;for(let e of n){let t=e.dataset.readerTarget,n=r.get(t)??[];n.push(e),r.set(t,n),e.addEventListener(`click`,n=>{if(n.ctrlKey||n.metaKey||n.shiftKey||n.altKey)return;let r=document.getElementById(t);r&&(n.preventDefault(),e.closest(`details`)?.removeAttribute(`open`),history.replaceState(history.state,``,e.hash),r.setAttribute(`tabindex`,`-1`),r.focus({preventScroll:!0}),r.scrollIntoView({block:`start`}))})}var i=Array.from(r.keys(),e=>document.getElementById(e)).filter(e=>e!==null);if(i.length>0){let e=document.querySelector(`.reader-rail .reader-toc-list`),t=``,n=!1;function a(){n=!1;let a=i[0],o=Math.min(140,innerHeight/4);for(let e of i){if(e.getBoundingClientRect().top>o)break;a=e}scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2&&(a=i[i.length-1]),t!==a.id&&(r.get(t)?.forEach(e=>e.removeAttribute(`aria-current`)),t=a.id,r.get(t)?.forEach(t=>{if(t.setAttribute(`aria-current`,`location`),!e?.contains(t)||e.clientHeight===0)return;let n=t.getBoundingClientRect().top-e.getBoundingClientRect().top;(n<0||n+t.offsetHeight>e.clientHeight)&&(e.scrollTop+=n-e.clientHeight/2)}))}function o(){n||(n=!0,requestAnimationFrame(a))}document.addEventListener(`scroll`,o,{passive:!0}),window.addEventListener(`resize`,o),window.addEventListener(`pageshow`,o),a()}</script></body></html>

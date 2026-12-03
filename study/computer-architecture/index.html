@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=study&topic=computer-architecture#articles";
+const legacyGroups = [{"name":"데이터 표현","slug":"data-representation"},{"name":"CPU·레지스터·명령어","slug":"cpu-registers-and-instructions"},{"name":"ISA·어셈블리","slug":"isa-and-assembly"},{"name":"메모리 계층·캐시","slug":"memory-hierarchy-and-cache"},{"name":"버스·인터럽트·입출력","slug":"buses-interrupts-and-io"},{"name":"논리 회로와 클럭","slug":"logic-circuits-and-clocks"},{"name":"파이프라인과 명령 실행","slug":"pipelining-and-execution"},{"name":"주기억장치","slug":"main-memory"},{"name":"저장장치","slug":"storage-devices"},{"name":"멀티코어와 병렬 구조","slug":"multicore-and-parallelism"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=study&amp;topic=computer-architecture#articles"></noscript></head><body><a href="/?section=study&amp;topic=computer-architecture#articles">홈의 글 목록으로 이동</a></body></html>

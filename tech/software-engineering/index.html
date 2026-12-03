@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=tech&topic=software-engineering#articles";
+const legacyGroups = [{"name":"Git·버전 관리","slug":"git-and-version-control"},{"name":"객체지향 설계","slug":"object-oriented-design"},{"name":"API·모듈화","slug":"apis-and-modularity"},{"name":"테스트","slug":"testing"},{"name":"디자인 패턴","slug":"design-patterns"},{"name":"요구사항·설계 문서","slug":"requirements-and-design-docs"},{"name":"배포·운영","slug":"deployment-and-operations"},{"name":"코드 품질·리팩터링","slug":"code-quality-and-refactoring"},{"name":"빌드·의존성 관리","slug":"build-and-dependency-management"},{"name":"CI·품질 자동화","slug":"ci-and-quality-automation"},{"name":"설정·릴리스 제어","slug":"configuration-and-release-control"},{"name":"관측성","slug":"observability"},{"name":"장애 대응","slug":"incident-response"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=tech&amp;topic=software-engineering#articles"></noscript></head><body><a href="/?section=tech&amp;topic=software-engineering#articles">홈의 글 목록으로 이동</a></body></html>

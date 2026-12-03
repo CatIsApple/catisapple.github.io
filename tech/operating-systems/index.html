@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=tech&topic=operating-systems#articles";
+const legacyGroups = [{"name":"커널·시스템 콜","slug":"kernel-and-system-calls"},{"name":"프로세스","slug":"process"},{"name":"동시성·동기화","slug":"concurrency-and-synchronization"},{"name":"CPU 스케줄링","slug":"cpu-scheduling"},{"name":"가상 메모리","slug":"virtual-memory"},{"name":"파일 시스템","slug":"file-systems"},{"name":"가상화·컨테이너","slug":"virtualization-and-containers"},{"name":"운영체제 역할·구조","slug":"os-roles-and-structure"},{"name":"스레드","slug":"thread"},{"name":"교착 상태","slug":"deadlock"},{"name":"메모리 관리","slug":"memory-management"},{"name":"입출력과 장치","slug":"io-and-devices"},{"name":"보호와 격리","slug":"protection-and-isolation"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=tech&amp;topic=operating-systems#articles"></noscript></head><body><a href="/?section=tech&amp;topic=operating-systems#articles">홈의 글 목록으로 이동</a></body></html>

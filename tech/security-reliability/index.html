@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=tech&topic=security-reliability#articles";
+const legacyGroups = [{"name":"보안 원칙·위협 모델","slug":"security-principles-and-threat-modeling"},{"name":"인증","slug":"authentication"},{"name":"인가·세션","slug":"authorization-and-sessions"},{"name":"암호 기초","slug":"cryptography-basics"},{"name":"공개키 기반 구조·전송 계층 보안","slug":"pki-and-tls"},{"name":"웹 보안","slug":"web-security"},{"name":"입력 검증·인젝션","slug":"input-validation-and-injection"},{"name":"메모리·동시성 보안","slug":"memory-and-concurrency-security"},{"name":"운영체제 보안","slug":"os-security"},{"name":"네트워크 보안","slug":"network-security"},{"name":"비밀·키 관리","slug":"secrets-and-key-management"},{"name":"공급망 보안","slug":"supply-chain-security"},{"name":"데이터 보안·개인정보","slug":"data-security-and-privacy"},{"name":"안정성·재해 복구","slug":"reliability-and-disaster-recovery"},{"name":"보안 사고 대응","slug":"security-incident-response"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=tech&amp;topic=security-reliability#articles"></noscript></head><body><a href="/?section=tech&amp;topic=security-reliability#articles">홈의 글 목록으로 이동</a></body></html>

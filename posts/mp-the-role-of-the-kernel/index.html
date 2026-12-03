@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="ko" class="reader-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="시스템 콜을 중심으로 자원 관리, 스케줄링, 인터럽트와 커널 구조를 연결해 정리한 글."><meta name="author" content="김다온"><meta property="og:site_name" content="daon.log"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="The Role of the Kernel (커널의 역할) | daon.log"><meta property="og:description" content="시스템 콜을 중심으로 자원 관리, 스케줄링, 인터럽트와 커널 구조를 연결해 정리한 글."><meta property="og:type" content="article"><meta property="og:image" content="https://catisapple.github.io/media/mypage/articles/the-role-of-the-kernel/cover.webp"><link rel="canonical" href="https://catisapple.github.io/posts/mp-the-role-of-the-kernel/"><link rel="icon" href="data:,"><title>The Role of the Kernel (커널의 역할) | daon.log</title><link rel="stylesheet" href="/_astro/SiteHead.DahNfjIO.css"><link rel="stylesheet" href="/_astro/_..BTqVHS17.css"></head><body class="reader-page"><main class="reader-shell"><a class="reader-back" href="/?section=tech#articles" aria-label="이전 화면으로 돌아가기" title="뒤로 가기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><article class="reader-article" aria-labelledby="reader-title"><header class="reader-header"><div class="article-meta"><span>운영체제</span><time datetime="2026-11-05">2026.11.05</time></div><h1 id="reader-title">The Role of the Kernel (커널의 역할)</h1></header><details class="reader-mobile-toc"><summary>목차<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><nav aria-label="글 목차"><ol class="reader-toc-list"><li><a href="#random-access-memory-랜덤-액세스-메모리" data-reader-target="random-access-memory-랜덤-액세스-메모리">Random-access Memory (랜덤 액세스 메모리)</a></li><li><a href="#inputoutput-devices-입출력-장치" data-reader-target="inputoutput-devices-입출력-장치">Input/Output Devices (입출력 장치)</a></li><li><a href="#resource-management-자원-관리" data-reader-target="resource-management-자원-관리">Resource Management (자원 관리)</a></li><li><a href="#memory-management-메모리-관리" data-reader-target="memory-management-메모리-관리">Memory Management (메모리 관리)</a></li><li class="reader-toc-sub"><a href="#page-fault는-무조건-오류일까" data-reader-target="page-fault는-무조건-오류일까">Page Fault는 무조건 오류일까?</a></li><li><a href="#device-management-기기-관리" data-reader-target="device-management-기기-관리">Device Management (기기 관리)</a></li><li><a href="#system-calls-시스템-콜" data-reader-target="system-calls-시스템-콜">System Calls (시스템 콜)</a></li><li class="reader-toc-sub"><a href="#왜-user-mode와-kernel-mode를-나눌까" data-reader-target="왜-user-mode와-kernel-mode를-나눌까">왜 User Mode와 Kernel Mode를 나눌까?</a></li><li class="reader-toc-sub"><a href="#read-한-줄에서-일어나는-일" data-reader-target="read-한-줄에서-일어나는-일">read() 한 줄에서 일어나는 일</a></li><li><a href="#process-scheduling-프로세스-스케줄링" data-reader-target="process-scheduling-프로세스-스케줄링">Process Scheduling (프로세스 스케줄링)</a></li><li class="reader-toc-sub"><a href="#실행을-멈췄다가-어떻게-이어갈까" data-reader-target="실행을-멈췄다가-어떻게-이어갈까">실행을 멈췄다가 어떻게 이어갈까?</a></li><li class="reader-toc-sub"><a href="#시스템-콜을-하면-항상-다른-프로세스로-바뀔까" data-reader-target="시스템-콜을-하면-항상-다른-프로세스로-바뀔까">시스템 콜을 하면 항상 다른 프로세스로 바뀔까?</a></li><li><a href="#interrupts--exceptions-인터럽트와-예외" data-reader-target="interrupts--exceptions-인터럽트와-예외">Interrupts &amp; Exceptions (인터럽트와 예외)</a></li><li class="reader-toc-sub"><a href="#interrupt-인터럽트" data-reader-target="interrupt-인터럽트">Interrupt 인터럽트</a></li><li class="reader-toc-sub"><a href="#exception-예외" data-reader-target="exception-예외">Exception 예외</a></li><li><a href="#kernel-architecture-커널의-구조" data-reader-target="kernel-architecture-커널의-구조">Kernel Architecture (커널의 구조)</a></li><li class="reader-toc-sub"><a href="#monolithic-kernel-모놀리식-커널" data-reader-target="monolithic-kernel-모놀리식-커널">Monolithic Kernel 모놀리식 커널</a></li><li class="reader-toc-sub"><a href="#microkernel-마이크로커널" data-reader-target="microkernel-마이크로커널">Microkernel 마이크로커널</a></li><li><a href="#summary-정리" data-reader-target="summary-정리">Summary (정리)</a></li></ol></nav></details><img class="reader-cover" src="/media/mypage/articles/the-role-of-the-kernel/cover.webp" alt="" width="1280" height="720" decoding="async"><div class="reader-prose"><p><img src="/media/mypage/articles/the-role-of-the-kernel/01-kernel-overview.webp" alt="애플리케이션과 CPU·메모리·장치 사이에서 자원을 관리하는 커널" width="500" height="395" loading="lazy" decoding="async"></p>
+<p>커널은 컴퓨터 OS의 핵심에 위치한 컴퓨터 프로그램이다.</p>
+<p>CPU 시간, 메모리, 입출력 장치 등 시스템 자원을 관리하고, 프로그램이 사용할 수 있는 범위를 제어한다.</p>
+<p>커널은 여러 프로세스가 자원을 사용할 때 접근을 중재하고, 서로의 메모리를 함부로 침범하지 못하도록 보호하는 역할을 담당한다.</p>
+<p>커널의 interface는 low-level 추상화 계층이다. 프로세스가 커널에 특정 서비스를 요청할 때는 시스템 콜을 사용해야한다.</p>
+<p>CS의 핵심 요소중 하나로, 프로그램을 실행하는 역할을 담당한다.</p>
+<h2 id="random-access-memory-랜덤-액세스-메모리">Random-access Memory (랜덤 액세스 메모리)</h2>
+<p>여러 프로그램이 동시에 메모리 접근을 원하는 경우가 많으며, 종종 컴퓨터가 보유한 메모리보다 더 많은 용량을 요구하기도 한다.</p>
+<p>커널은 각 프로세스가 사용할 수 있는 메모리를 결정하고, 메모리가 부족할 때 어떻게 처리할지 판단하는 역할을 담당한다.</p>
+<h2 id="inputoutput-devices-입출력-장치">Input/Output Devices (입출력 장치)</h2>
+<p>입출력 장치에는 키보드, 마우스, 네트워크 어댑터, 디스플레이 장치 등의 주변 기기가 포함된다.</p>
+<p>커널은 애플리케이션이 이러한 장치를 사용할 수 있도록 편리한 방법을 제공하며,</p>
+<p>일반적으로 커널이 장치를 추상화하여 애플리케이션이 구현 세부 사항을 알 필요가 없다.</p>
+<h2 id="resource-management-자원-관리">Resource Management (자원 관리)</h2>
+<p>자원 관리를 위한 핵심은 실행 도메인(주소 공간)을 정의하고, 도메인 내 자원에 대한 접근을 중재하는 보호 메커니즘이다.</p>
+<p>커널은 또한 동기화 및 프로세스 간 통신 IPC를 위한 방법을 제공한다.</p>
+<p>프로세스의 공간을 분리하는 것만으로는 충분하지 않다. 서로 데이터를 주고받아야 할 때도 있기 때문이다. 이를 위해 파이프, 소켓, 공유 메모리 같은 통신 방법을 제공한다.</p>
+<p>공유한 데이터를 여러 실행 흐름이 동시에 수정한다면 접근 순서도 맞춰야 한다. 이때 동기화가 필요하다. 커널은 이를 위한 기능을 제공하지만, 프로그램에서도 공유 데이터에 맞는 동기화 방식을 사용해야 한다. <a href="https://man7.org/linux/man-pages/man7/shm_overview.7.html">참고: Linux man-pages — POSIX shared memory</a></p>
+<p>또한 커널은 프로세스나 스레드 간의 컨텍스트 스위칭을 담당한다.</p>
+<h2 id="memory-management-메모리-관리">Memory Management (메모리 관리)</h2>
+<p>커널은 시스템 메모리에 대한 가장 높은 접근 권한을 가진다.</p>
+<p>프로세스가 필요에 따라 이 메모리에 안전하게 접근하도록 관리해야 한다.</p>
+<p>이를 위한 핵심 개념이 가상 주소 공간(Virtual Address Space)이다. 현대의 범용 운영체제에서는 주로 페이징(Paging)을 사용해 주소 공간을 관리한다.</p>
+<p>프로그램이 사용하는 가상 주소는 실제 RAM의 물리 주소와 구분된다. 커널이 페이지 테이블에 주소의 대응 관계와 접근 권한을 설정하면, CPU의 MMU(Memory Management Unit)가 이를 이용해 가상 주소를 물리 주소로 변환한다.</p>
+<p>한마디로 프로그램마다 자신의 주소 공간을 제공하고, 그 주소가 실제로 어느 메모리와 연결되는지는 커널과 하드웨어가 함께 관리하는 것이다.</p>
+<h3 id="page-fault는-무조건-오류일까">Page Fault는 무조건 오류일까?</h3>
+<p>프로그램이 접근하려는 페이지가 아직 준비되지 않았거나, 허용되지 않은 방식으로 접근하면 Page Fault가 발생할 수 있다. 이때 커널이 해당 접근을 처리할 수 있는지 확인한다.</p>
+<ul>
+<li>유효한 접근이라면 필요한 페이지를 할당하거나 파일에서 가져오고, 페이지 테이블을 수정한 뒤 실행을 이어갈 수 있다.</li>
+<li>허용되지 않은 주소나 권한 위반이라면 오류로 처리한다. Linux에서는 일반적으로 SIGSEGV를 전달하며, 기본 동작은 프로세스 종료다.</li>
+</ul>
+<p>따라서 Page Fault가 발생했다고 해서 항상 프로그램이 잘못됐거나 디스크를 읽어야 하는 것은 아니다. 필요한 순간에 메모리를 준비하는 정상적인 과정에서도 발생한다. <a href="https://docs.kernel.org/mm/page_tables.html">참고: Linux Kernel — Page Tables</a></p>
+<h2 id="device-management-기기-관리">Device Management (기기 관리)</h2>
+<p>유용한 기능을 수행하기 위해 프로세스는 컴퓨터에 연결된 주변 장치에 접근해야한다. 이는 커널이 장치 드라이버를 통해 제어하게 된다.</p>
+<p>장치 드라이버는 운영체제를 대신하여 하드웨어 장치를 (해당 하드웨어/ 소프트웨어 인터페이스(HSI)를 통해) 캡슐화, 모니터링 및 제어하는 컴퓨터 프로그램이다. 이는 운영체제에서 특정 하드웨어를 제어하고 통신하는 방법에 대한 API, 절차 및 정보를 제공한다.</p>
+<p>예를 들어, 애플리케이션이 화면을 그릴 때는 그래픽 라이브러리와 화면을 합성하는 프로그램 등을 거칠 수 있다. 이 과정에서 장치를 사용해야 하는 요청은 커널과 관련 드라이버를 통해 처리된다. 구체적인 경로는 운영체제와 그래픽 환경에 따라 달라진다. <a href="https://docs.kernel.org/gpu/drm-uapi.html">참고: Linux Kernel — DRM userland interfaces</a></p>
+<p>기기 관리는 운영체제에 매우 특화된 주제이므로, 이러한 드라이버들은 각 커널 설계 방식에 따라 다르게 처리된다.</p>
+<h2 id="system-calls-시스템-콜">System Calls (시스템 콜)</h2>
+<p>CS에서 System Call은 프로세스가 일반적으로 실행 권한이 없는 운영 체제 커널의 서비스를 요청하는 방식이다.</p>
+<p>System Call은 프로세스와 운영체제 간의 interface를 제공한다. <br>시스템과 상호작용하는 대부분의 작업은 사용자 수준 프로세스가 사용할 수 없는 권한을 필요로 한다.</p>
+<p>예를 들어, 파일을 열거나 읽고, 소켓을 만들거나 데이터를 보내는 작업에는 시스템 콜이 사용된다. 다만 공유 메모리처럼 처음 연결을 준비한 뒤에는 매번 시스템 콜을 하지 않고 데이터를 읽고 쓸 수 있는 방식도 있다. <a href="https://man7.org/linux/man-pages/man7/shm_overview.7.html">참고: Linux man-pages — POSIX shared memory</a></p>
+<p>시스템 호출은 응용 프로그램이 운영체제에 서비스를 요청하기 위해 사용하는 하나의 메커니즘이다.</p>
+<h3 id="왜-user-mode와-kernel-mode를-나눌까">왜 User Mode와 Kernel Mode를 나눌까?</h3>
+<p>프로그램이 메모리나 장치를 아무 제한 없이 사용할 수 있다고 생각해보자. 한 프로그램의 실수가 다른 프로그램의 데이터나 운영체제 자체를 망가뜨릴 수 있다.</p>
+<p>이런 상황을 막기 위해 CPU는 실행 권한을 구분한다. 여기서는 사용자 모드(User Mode)와 커널 모드(Kernel Mode)로 나누어 보겠다.</p>
+<ul>
+<li><strong>User Mode</strong>: 일반적인 애플리케이션이 실행되는 모드다. 접근할 수 있는 메모리와 실행할 수 있는 명령에 제한이 있다.</li>
+<li><strong>Kernel Mode</strong>: 커널 코드가 실행되는 모드다. 보호된 자원에 접근하고, 하드웨어를 관리하는 데 필요한 권한을 가진다.</li>
+</ul>
+<p>프로그램이 커널의 기능을 사용하려면 정해진 진입 경로로 요청해야 한다. 시스템 콜을 실행하면 CPU가 커널 코드로 제어를 넘기고, 커널은 요청을 검사한 뒤 처리한다. 작업을 마치면 다시 사용자 모드로 돌아와 프로그램의 실행을 이어간다.</p>
+<p>여기서 프로그램 자체가 커널의 권한을 얻어 마음대로 실행되는 것은 아니다. 요청을 받아 실행하는 코드는 커널에 준비되어 있는 코드다. <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode">참고: Microsoft — User mode and kernel mode</a></p>
+<h3 id="read-한-줄에서-일어나는-일">read() 한 줄에서 일어나는 일</h3>
+<p>그렇다면 파일을 읽는 코드 한 줄에서는 어떤 일이 일어날까?</p>
+<p>아래는 Linux에서 이미 읽기용으로 열어 둔 일반 파일의 파일 디스크립터 <code>fd</code>를 사용한다고 가정한 예시다. 전체 프로그램이 아닌 읽기 요청 부분만 살펴보겠다.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="c"><code><span class="line"><span style="color:#F97583">char</span><span style="color:#FFAB70"> buffer</span><span style="color:#E1E4E8">[</span><span style="color:#79B8FF">128</span><span style="color:#E1E4E8">];</span></span>
+<span class="line"><span style="color:#F97583">ssize_t</span><span style="color:#E1E4E8"> n </span><span style="color:#F97583">=</span><span style="color:#B392F0"> read</span><span style="color:#E1E4E8">(fd, buffer, </span><span style="color:#F97583">sizeof</span><span style="color:#E1E4E8">(buffer));</span></span></code></pre>
+<p>우리는 <code>read()</code>라는 함수를 호출했지만, 내부에서는 다음과 같은 과정이 이어진다.</p>
+<ol>
+<li><strong>C 라이브러리의 래퍼 호출</strong>
+<ul>
+<li>보통 C 라이브러리가 시스템 콜에 필요한 번호와 인자를 준비한다.</li>
+</ul>
+</li>
+<li><strong>커널로 진입</strong>
+<ul>
+<li>CPU의 시스템 콜 명령을 통해 커널 코드가 실행된다. 커널은 파일 디스크립터와 버퍼 주소 등 요청을 처리하는 데 필요한 정보를 확인한다.</li>
+</ul>
+</li>
+<li><strong>데이터 확인</strong>
+<ul>
+<li>파일 시스템을 통해 읽을 데이터를 찾는다. 일반적인 파일 읽기는 페이지 캐시(Page Cache)를 사용하므로, 데이터가 메모리에 있다면 저장 장치를 다시 읽지 않아도 된다.</li>
+</ul>
+</li>
+<li><strong>필요하면 입출력 대기</strong>
+<ul>
+<li>저장 장치에서 데이터를 가져와야 한다면 관련 드라이버를 통해 요청한다. 요청한 작업이 기다리는 동안에는 다른 실행 가능한 작업이 CPU를 사용할 수 있다.</li>
+</ul>
+</li>
+<li><strong>결과 반환</strong>
+<ul>
+<li>읽은 데이터를 사용자 버퍼로 전달하고 실행을 이어간다. 애플리케이션에서는 반환값으로 실제 읽은 바이트 수나 오류 여부를 확인한다.</li>
+</ul>
+</li>
+</ol>
+<p><code>sizeof(buffer)</code>가 128이라고 해서 항상 128바이트를 읽는 것은 아니다. <code>read()</code>는 최대 그 크기만큼 읽으려는 요청이며, 요청보다 적게 읽고 반환하는 경우도 정상이다. <a href="https://man7.org/linux/man-pages/man2/read.2.html">참고: Linux man-pages — read(2)</a></p>
+<p>또한 이 예시는 일반 파일을 읽는 경우다. 파일 디스크립터는 파일뿐 아니라 소켓이나 파이프 같은 대상을 가리킬 수도 있다.</p>
+<p>여기서 기억할 것은 <strong>시스템 콜 한 번이 곧 디스크 접근 한 번을 의미하지는 않는다</strong>는 점이다. 페이지 캐시에 필요한 데이터가 있으면 디스크를 기다리는 과정 없이 처리할 수 있다. <a href="https://docs.kernel.org/mm/page_cache.html">참고: Linux Kernel — Page Cache</a></p>
+<p>C 코드에서 보이는 함수 호출과 커널의 시스템 콜도 구분해야 한다. 라이브러리 함수 중에는 사용자 공간에서 작업을 끝내는 함수도 있고, 내부에서 시스템 콜을 사용하는 함수도 있다. 래퍼 함수와 실제 커널 인터페이스가 항상 같은 형태인 것도 아니다. <a href="https://www.man7.org/linux/man-pages/man2/intro.2.html">참고: Linux man-pages — intro(2)</a></p>
+<hr>
+<h2 id="process-scheduling-프로세스-스케줄링">Process Scheduling (프로세스 스케줄링)</h2>
+<p>앞에서 커널이 프로세스나 스레드 간의 컨텍스트 스위칭을 담당한다고 했다. 그렇다면 어떤 작업을 먼저 실행할지는 누가 정할까?</p>
+<p>이 순서를 정하는 것이 <strong>스케줄러(Scheduler)</strong>다.</p>
+<p>하나의 논리 CPU에서는 어느 순간 하나의 스레드가 실행된다. 실행할 작업이 여러 개라면 CPU를 사용할 차례를 나누어야 한다. 여러 논리 CPU가 있는 시스템에서는 여러 작업이 실제로 동시에 실행될 수도 있다.</p>
+<p>스케줄러는 실행 가능한 작업 중에서 다음에 CPU를 사용할 작업을 선택한다. 어떤 순서로 선택하는지는 운영체제의 스케줄링 정책과 우선순위 등에 따라 달라진다.</p>
+<h3 id="실행을-멈췄다가-어떻게-이어갈까">실행을 멈췄다가 어떻게 이어갈까?</h3>
+<p>A를 실행하다가 B로 바꿨다고 생각해보자. 나중에 A로 돌아왔을 때 처음부터 다시 실행하면 안 될 것이다.</p>
+<p>이를 위해 다시 실행할 위치와 레지스터 값 등 현재의 실행 상태를 보관한다. 이 상태를 <strong>문맥(Context)</strong>이라고 하며, 다른 작업의 문맥으로 바꾸는 과정을 <strong>문맥 교환(Context Switch)</strong>이라고 한다.</p>
+<ul>
+<li>A의 실행을 이어가는 데 필요한 상태를 저장한다.</li>
+<li>다음에 실행할 B의 상태를 복원한다.</li>
+<li>B가 이전에 멈췄던 위치부터 실행을 이어간다.</li>
+</ul>
+<p>메모리 전체를 매번 복사하는 과정은 아니다. 실행 상태와 주소 공간을 관리하는 정보를 적절히 바꾸는 것이다. <a href="https://mit-pdos.github.io/xv6-riscv-book/sched.html">참고: MIT xv6 — Scheduling</a></p>
+<h3 id="시스템-콜을-하면-항상-다른-프로세스로-바뀔까">시스템 콜을 하면 항상 다른 프로세스로 바뀔까?</h3>
+<p>시스템 콜에 따른 <strong>모드 전환</strong>과 다른 작업으로 넘어가는 <strong>문맥 교환</strong>은 구분해야 한다.</p>
+<p>파일 읽기를 요청한 프로세스가 커널 모드에서 처리를 마친 뒤, 그대로 사용자 모드로 돌아갈 수 있다. 이 경우 중간에 다른 프로세스를 실행할 필요는 없다.</p>
+<p>반면 입출력 완료를 기다려야 하거나 다른 작업에 CPU를 넘겨야 한다면 문맥 교환이 일어날 수 있다. 시스템 콜을 했다는 사실만으로 문맥 교환이 반드시 발생했다고 볼 수는 없다.</p>
+<p>프로세스의 상태와 PCB에 관한 내용은 <a href="/posts/mp-program-vs-process/">Program vs. Process (프로그램과 프로세스의 차이)</a>에서 함께 볼 수 있다.</p>
+<hr>
+<h2 id="interrupts--exceptions-인터럽트와-예외">Interrupts &#x26; Exceptions (인터럽트와 예외)</h2>
+<p>커널이 실행되는 계기는 시스템 콜만 있는 것이 아니다. 장치에서 일이 끝났거나, 실행 중인 명령을 그대로 처리할 수 없을 때도 커널이 개입한다.</p>
+<h3 id="interrupt-인터럽트">Interrupt 인터럽트</h3>
+<p>장치 인터럽트는 하드웨어에서 발생한 사건을 CPU에 알리는 방법이다.</p>
+<p>예를 들어 장치의 입출력이 완료되면 인터럽트를 통해 알릴 수 있다. 커널의 처리 코드는 관련 상태를 확인하고, 그 작업을 기다리던 실행 흐름을 다시 실행 가능한 상태로 바꿀 수 있다.</p>
+<p>타이머 인터럽트도 있다. 이를 통해 커널은 시간이 지났음을 확인하고, 현재 작업을 계속 실행할지 다른 작업에 CPU를 넘길지 판단할 기회를 얻는다.</p>
+<h3 id="exception-예외">Exception 예외</h3>
+<p>예외는 현재 실행 중인 명령과 관련해 발생한다. 앞에서 살펴본 Page Fault가 대표적인 예다.</p>
+<ul>
+<li>장치 인터럽트: 입출력 완료처럼 장치에서 발생한 사건을 알린다.</li>
+<li>예외: 현재 명령을 실행하는 과정에서 처리가 필요한 상황이 발생한다.</li>
+<li>시스템 콜: 프로그램이 의도적으로 커널의 서비스를 요청한다.</li>
+</ul>
+<p>예외 중에는 커널이 필요한 처리를 한 뒤 원래 명령을 다시 실행할 수 있는 경우도 있다. 따라서 예외가 발생했다고 해서 항상 프로그램이 종료되는 것은 아니다. <a href="https://mit-pdos.github.io/xv6-riscv-book/trap.html">참고: MIT xv6 — Traps and system calls</a></p>
+<hr>
+<h2 id="kernel-architecture-커널의-구조">Kernel Architecture (커널의 구조)</h2>
+<p>지금까지 커널이 하는 일을 나누어 보았다. 그런데 이 기능들을 모두 커널 안에 넣어야 할까? 기능을 어디에 배치하는지에 따라 커널의 구조도 달라진다.</p>
+<h3 id="monolithic-kernel-모놀리식-커널">Monolithic Kernel 모놀리식 커널</h3>
+<p>파일 시스템, 메모리 관리, 장치 드라이버 등 많은 기능을 커널 공간에서 실행하는 구조다. Linux가 대표적인 예다.</p>
+<p>커널 내부에서 기능끼리 직접 호출하기 좋지만, 높은 권한으로 실행되는 코드의 오류가 시스템 전체에 영향을 줄 수 있다. 모놀리식이라는 말이 모든 소스 코드가 하나의 파일로 작성되어 있다는 뜻은 아니다.</p>
+<h3 id="microkernel-마이크로커널">Microkernel 마이크로커널</h3>
+<p>커널에는 필요한 핵심 기능을 남기고, 파일 시스템이나 장치 관련 서비스 등을 사용자 공간의 서버로 분리하는 구조다.</p>
+<p>서비스를 분리해 장애의 영향을 제한하고 관리하기 쉬워지는 장점이 있다. 대신 서비스끼리 요청을 주고받는 통신과 실행 전환 비용을 고려해야 한다. 실제로 어떤 기능을 커널에 남기는지는 설계마다 다르다. <a href="https://mit-pdos.github.io/xv6-riscv-book/first.html">참고: MIT xv6 — Kernel organization</a></p>
+<hr>
+<h2 id="summary-정리">Summary (정리)</h2>
+<p>커널의 역할을 기능별로 보면 메모리 관리, 장치 관리, 스케줄링처럼 여러 이름으로 나뉜다. 실제 프로그램이 실행될 때는 이 기능들이 함께 움직인다.</p>
+<p>파일을 읽는 요청 하나에서도 시스템 콜로 커널에 진입하고, 파일 시스템과 메모리를 확인하며, 필요한 경우 장치 작업을 기다렸다가 다시 실행을 이어간다.</p>
+<ul>
+<li><strong>CPU</strong>: 실행 가능한 작업에 CPU를 배정하고, 실행을 이어갈 상태를 관리한다.</li>
+<li><strong>메모리</strong>: 가상 주소와 물리 메모리의 관계, 접근 권한을 관리한다.</li>
+<li><strong>입출력 장치</strong>: 드라이버를 통해 장치의 구체적인 동작을 처리한다.</li>
+<li><strong>보호와 통신</strong>: 프로세스의 접근 범위를 제한하면서 필요한 통신 방법을 제공한다.</li>
+<li><strong>시스템 콜</strong>: 프로그램이 이러한 기능을 요청할 수 있는 통로를 제공한다.</li>
+</ul>
+<p>결국 커널을 이해한다는 것은 우리가 작성한 코드가 CPU와 메모리, 장치를 어떤 규칙으로 사용하게 되는지 이해하는 것이다. 프로그램에서 호출한 함수 한 줄을 볼 때도, 그 작업이 사용자 공간에서 끝나는지 커널의 도움이 필요한지 나누어 보면 내부 동작을 조금 더 구체적으로 따라갈 수 있다.</p></div></article><aside class="reader-rail"><nav aria-labelledby="reader-toc-title"><p id="reader-toc-title">목차</p><ol class="reader-toc-list"><li><a href="#random-access-memory-랜덤-액세스-메모리" data-reader-target="random-access-memory-랜덤-액세스-메모리">Random-access Memory (랜덤 액세스 메모리)</a></li><li><a href="#inputoutput-devices-입출력-장치" data-reader-target="inputoutput-devices-입출력-장치">Input/Output Devices (입출력 장치)</a></li><li><a href="#resource-management-자원-관리" data-reader-target="resource-management-자원-관리">Resource Management (자원 관리)</a></li><li><a href="#memory-management-메모리-관리" data-reader-target="memory-management-메모리-관리">Memory Management (메모리 관리)</a></li><li class="reader-toc-sub"><a href="#page-fault는-무조건-오류일까" data-reader-target="page-fault는-무조건-오류일까">Page Fault는 무조건 오류일까?</a></li><li><a href="#device-management-기기-관리" data-reader-target="device-management-기기-관리">Device Management (기기 관리)</a></li><li><a href="#system-calls-시스템-콜" data-reader-target="system-calls-시스템-콜">System Calls (시스템 콜)</a></li><li class="reader-toc-sub"><a href="#왜-user-mode와-kernel-mode를-나눌까" data-reader-target="왜-user-mode와-kernel-mode를-나눌까">왜 User Mode와 Kernel Mode를 나눌까?</a></li><li class="reader-toc-sub"><a href="#read-한-줄에서-일어나는-일" data-reader-target="read-한-줄에서-일어나는-일">read() 한 줄에서 일어나는 일</a></li><li><a href="#process-scheduling-프로세스-스케줄링" data-reader-target="process-scheduling-프로세스-스케줄링">Process Scheduling (프로세스 스케줄링)</a></li><li class="reader-toc-sub"><a href="#실행을-멈췄다가-어떻게-이어갈까" data-reader-target="실행을-멈췄다가-어떻게-이어갈까">실행을 멈췄다가 어떻게 이어갈까?</a></li><li class="reader-toc-sub"><a href="#시스템-콜을-하면-항상-다른-프로세스로-바뀔까" data-reader-target="시스템-콜을-하면-항상-다른-프로세스로-바뀔까">시스템 콜을 하면 항상 다른 프로세스로 바뀔까?</a></li><li><a href="#interrupts--exceptions-인터럽트와-예외" data-reader-target="interrupts--exceptions-인터럽트와-예외">Interrupts &amp; Exceptions (인터럽트와 예외)</a></li><li class="reader-toc-sub"><a href="#interrupt-인터럽트" data-reader-target="interrupt-인터럽트">Interrupt 인터럽트</a></li><li class="reader-toc-sub"><a href="#exception-예외" data-reader-target="exception-예외">Exception 예외</a></li><li><a href="#kernel-architecture-커널의-구조" data-reader-target="kernel-architecture-커널의-구조">Kernel Architecture (커널의 구조)</a></li><li class="reader-toc-sub"><a href="#monolithic-kernel-모놀리식-커널" data-reader-target="monolithic-kernel-모놀리식-커널">Monolithic Kernel 모놀리식 커널</a></li><li class="reader-toc-sub"><a href="#microkernel-마이크로커널" data-reader-target="microkernel-마이크로커널">Microkernel 마이크로커널</a></li><li><a href="#summary-정리" data-reader-target="summary-정리">Summary (정리)</a></li></ol></nav></aside></main><script type="module">var e=document.querySelector(`.reader-back`),t=document.referrer&&new URL(document.referrer);e&&t&&t.origin===location.origin&&t.pathname!==location.pathname&&(e.href=t.href,e.addEventListener(`click`,e=>{e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||history.length<=1||(e.preventDefault(),history.back())}));var n=Array.from(document.querySelectorAll(`[data-reader-target]`)),r=new Map;for(let e of n){let t=e.dataset.readerTarget,n=r.get(t)??[];n.push(e),r.set(t,n),e.addEventListener(`click`,n=>{if(n.ctrlKey||n.metaKey||n.shiftKey||n.altKey)return;let r=document.getElementById(t);r&&(n.preventDefault(),e.closest(`details`)?.removeAttribute(`open`),history.replaceState(history.state,``,e.hash),r.setAttribute(`tabindex`,`-1`),r.focus({preventScroll:!0}),r.scrollIntoView({block:`start`}))})}var i=Array.from(r.keys(),e=>document.getElementById(e)).filter(e=>e!==null);if(i.length>0){let e=document.querySelector(`.reader-rail .reader-toc-list`),t=``,n=!1;function a(){n=!1;let a=i[0],o=Math.min(140,innerHeight/4);for(let e of i){if(e.getBoundingClientRect().top>o)break;a=e}scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2&&(a=i[i.length-1]),t!==a.id&&(r.get(t)?.forEach(e=>e.removeAttribute(`aria-current`)),t=a.id,r.get(t)?.forEach(t=>{if(t.setAttribute(`aria-current`,`location`),!e?.contains(t)||e.clientHeight===0)return;let n=t.getBoundingClientRect().top-e.getBoundingClientRect().top;(n<0||n+t.offsetHeight>e.clientHeight)&&(e.scrollTop+=n-e.clientHeight/2)}))}function o(){n||(n=!0,requestAnimationFrame(a))}document.addEventListener(`scroll`,o,{passive:!0}),window.addEventListener(`resize`,o),window.addEventListener(`pageshow`,o),a()}</script></body></html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=study&topic=programming-execution#articles";
+const legacyGroups = [{"name":"변수·자료형·제어문","slug":"variables-types-and-control-flow"},{"name":"함수·재귀","slug":"functions-and-recursion"},{"name":"객체지향","slug":"object-oriented-programming"},{"name":"메모리·포인터","slug":"memory-and-pointers"},{"name":"예외 처리·입출력","slug":"exceptions-and-io"},{"name":"프로그램과 실행 파일","slug":"programs-and-executables"},{"name":"소스 코드에서 실행까지","slug":"source-to-execution"},{"name":"타입 시스템","slug":"type-system"},{"name":"모듈·패키지·의존성","slug":"modules-packages-and-dependencies"},{"name":"런타임·메모리 관리","slug":"runtime-and-memory-management"},{"name":"함수형·비동기 프로그래밍","slug":"functional-and-async-programming"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=study&amp;topic=programming-execution#articles"></noscript></head><body><a href="/?section=study&amp;topic=programming-execution#articles">홈의 글 목록으로 이동</a></body></html>

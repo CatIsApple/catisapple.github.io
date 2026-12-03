@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ko" class="reader-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="동시성과 병렬성의 차이부터 CPU 스케줄링, 문맥 교환, I/O 대기, 경쟁 상태와 동기화까지 정리했다."><meta name="author" content="김다온"><meta property="og:site_name" content="daon.log"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="Concurrency &amp; Parallelism (동시성과 병렬성) | daon.log"><meta property="og:description" content="동시성과 병렬성의 차이부터 CPU 스케줄링, 문맥 교환, I/O 대기, 경쟁 상태와 동기화까지 정리했다."><meta property="og:type" content="article"><meta property="og:image" content="https://catisapple.github.io/media/mypage/articles/concurrency-parallelism/cover.webp"><link rel="canonical" href="https://catisapple.github.io/posts/mp-concurrency-parallelism/"><link rel="icon" href="data:,"><title>Concurrency &amp; Parallelism (동시성과 병렬성) | daon.log</title><link rel="stylesheet" href="/_astro/SiteHead.DahNfjIO.css"><link rel="stylesheet" href="/_astro/_..BTqVHS17.css"></head><body class="reader-page"><main class="reader-shell"><a class="reader-back" href="/?section=tech#articles" aria-label="이전 화면으로 돌아가기" title="뒤로 가기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><article class="reader-article" aria-labelledby="reader-title"><header class="reader-header"><div class="article-meta"><span>운영체제</span><time datetime="2026-09-23">2026.09.23</time></div><h1 id="reader-title">Concurrency &amp; Parallelism (동시성과 병렬성)</h1></header><details class="reader-mobile-toc"><summary>목차<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><nav aria-label="글 목차"><ol class="reader-toc-list"><li><a href="#concurrency-동시성" data-reader-target="concurrency-동시성">Concurrency (동시성)</a></li><li class="reader-toc-sub"><a href="#왜-이런-개념이-탄생했는가" data-reader-target="왜-이런-개념이-탄생했는가">왜 이런 개념이 탄생했는가?</a></li><li class="reader-toc-sub"><a href="#무슨-원리로-작동하는가" data-reader-target="무슨-원리로-작동하는가">무슨 원리로 작동하는가?</a></li><li><a href="#parallelism-병렬성" data-reader-target="parallelism-병렬성">Parallelism (병렬성)</a></li><li class="reader-toc-sub"><a href="#왜-이런-개념이-탄생했는가-1" data-reader-target="왜-이런-개념이-탄생했는가-1">왜 이런 개념이 탄생했는가?</a></li><li class="reader-toc-sub"><a href="#무슨-원리로-작동하는가-1" data-reader-target="무슨-원리로-작동하는가-1">무슨 원리로 작동하는가?</a></li><li><a href="#동시성과-병렬성은-무엇이-다른가" data-reader-target="동시성과-병렬성은-무엇이-다른가">동시성과 병렬성은 무엇이 다른가?</a></li><li class="reader-toc-sub"><a href="#같은-데이터를-수정할-때의-문제" data-reader-target="같은-데이터를-수정할-때의-문제">같은 데이터를 수정할 때의 문제</a></li><li class="reader-toc-sub"><a href="#참고-자료" data-reader-target="참고-자료">참고 자료</a></li></ol></nav></details><img class="reader-cover" src="/media/mypage/articles/concurrency-parallelism/cover.webp" alt="" width="1280" height="720" decoding="async"><div class="reader-prose"><h2 id="concurrency-동시성">Concurrency (동시성)</h2>
+<p>동시성이란, 싱글 코어로 여러 작업을 번갈아 가면서 작업을 수행하는 것이다.
+싱글 코어에서 작업을 아주 빠르게 전환하며 처리하여 사용자나 시스템이 동시 실행을 느끼게 만든다.</p>
+<p>여기서는 이해하기 쉽게 싱글 코어를 기준으로 설명한 것이다.
+정확히는 동시성이란 여러 작업이 끝나기 전까지 그 진행을 함께 다루는 개념이며, 멀티 코어에서도 적용된다. 반드시 같은 순간에 실행되어야 하는 것은 아니다.</p>
+<h3 id="왜-이런-개념이-탄생했는가">왜 이런 개념이 탄생했는가?</h3>
+<p>사실 CPU를 100% 극한의 효율로 사용하려고 만든 개념이라고 생각하면된다.
+한 작업을 하는동안엔 다른작업을 못했기에 싱글코어로 작업을 정말 빠르게 왔다갔다 하게되면 동시적으로 처리되는것 처럼 보일것이다. 라는 생각에서 만들어졌다.</p>
+<h4 id="cpu의-유휴-시간idle-time-최소화">CPU의 유휴 시간(Idle Time) 최소화</h4>
+<p>CPU는 엄청나게 빠르지만, I/O 작업은 수백만 배 이상 느리다.
+그렇기 때문에 파일을 읽거나 네트워크를 읽고 쓰는 I/O 작업을 하는 동안엔 CPU는 계속 멈춰있는 상태로 있어야했다.</p>
+<p>그렇기에 CPU의 유휴 시간(Idle Time)을 최소화 하여 CPU가 최대한 효율적으로 일을 할 수 있도록 나온 개념이 동시성이다.</p>
+<p>동시성 덕분에 어떤 프로그램이 I/O 작업을 기다리는 동안 CPU는 즉시 다른 프로그램으로 전환하여 일을 처리하게되었으며, CPU를 거의 100% 낭비없이 사용할 수 있게 되었다.</p>
+<h4 id="멀티태스킹과-사용자-경험ux-향상">멀티태스킹과 사용자 경험(UX) 향상</h4>
+<p>과거엔 노래를 들으며 다른 작업을 하거나, 파일 다운로드와 웹서핑을 동시에 할 수 없었다.
+왜냐? CPU는 한 작업을 하는동안 먹통이 되기 때문이다.</p>
+<p>그래서 적용된 동시성은 CPU가 여러 프로그램을 아주 빠르게 번갈아 실행함으로써,
+사용자가 여러 앱을 동시에 부드럽게 사용하고 있다는 느낌(멀티태스킹)을 줄 수 있게 되었다.</p>
+<h3 id="무슨-원리로-작동하는가">무슨 원리로 작동하는가?</h3>
+<p>요리사 한 명이 라면과 김밥을 만드는 상황을 생각하면 된다.
+라면 물을 올려놓고, 물이 끓는 동안 김밥을 만든다. 손으로 하는 일은 한 번에 하나지만 두 요리는 함께 진행되고 있다.</p>
+<p>CPU도 한 작업이 기다리는 동안 다른 작업을 처리할 수 있다. 기다리는 일이 없어도 실행 시간을 나눠 여러 작업에 차례를 준다.</p>
+<h4 id="cpu-스케줄링cpu-scheduling">CPU 스케줄링(CPU Scheduling)</h4>
+<p>운영체제는 실행할 준비가 된 작업 중에서 다음에 CPU를 사용할 작업을 고른다. 이 선택을 담당하는 것이 스케줄러이다.</p>
+<p>여기서 작업은 프로세스나 스레드라고 보면 된다. 프로세스는 실행 중인 프로그램이고, 스레드는 그 안에서 코드를 실행하는 흐름이다.</p>
+<h4 id="시분할time-sharing">시분할(Time Sharing)</h4>
+<p>CPU 사용 시간을 나눠 여러 작업에 차례를 주는 방식이다.
+A를 잠깐 실행하고 B로 넘어갔다가, 다시 A를 이어서 실행한다. 한 작업이 끝나기 전에도 다른 작업이 CPU를 사용할 수 있다.</p>
+<p>다만 모든 작업에 같은 시간을 주거나, 항상 같은 순서로 실행하는 것은 아니다. 실제 순서는 스케줄링 방식과 작업 상태에 따라 달라진다.</p>
+<h4 id="문맥-교환context-switching">문맥 교환(Context Switching)</h4>
+<p>작업을 바꾸려면 어디까지 실행했는지 기억해야한다.
+운영체제는 현재 작업의 실행 위치와 레지스터 값 등을 저장하고, 다음 작업의 상태를 복원한다. 이것이 문맥 교환이다.</p>
+<p>책을 읽다가 책갈피를 꽂고 다른 책을 펼치는 것과 비슷하다. 나중에 돌아오면 처음부터 읽지 않고 멈췄던 부분부터 이어갈 수 있다.</p>
+<p><strong>너무 자주 바꾸면?</strong></p>
+<p>상태를 저장하고 복원하는 데도 시간이 든다. 전환이 잦으면 정작 작업에 쓸 시간이 줄어들 수 있다.</p>
+<h4 id="io-대기">I/O 대기</h4>
+<p>작업 A가 파일 읽기를 기다리면 CPU는 실행 가능한 작업 B를 처리할 수 있다.
+I/O가 끝난 A는 다시 실행할 준비가 되고, 스케줄러가 선택하면 이어서 실행된다.</p>
+<p>기다리는 것은 작업 A이다. 반드시 CPU 전체가 멈추는 것은 아니다.</p>
+<p><strong>그러면 CPU를 항상 100% 쓰는가?</strong></p>
+<p>아니다. 모든 작업이 기다리는 중이거나 실행할 작업이 없으면 CPU도 쉰다.</p>
+<p><strong>동시성이면 무조건 빨라지는가?</strong></p>
+<p>기다리는 시간을 활용하거나 다른 작업에 빨리 반응하는 데 도움이 된다. 다만 싱글 코어에서 계산을 번갈아 한다고 계산 능력까지 두 배가 되지는 않는다.</p>
+<hr>
+<h2 id="parallelism-병렬성">Parallelism (병렬성)</h2>
+<p>병렬성이란, <strong>여러 작업을 같은 순간에 실제로 실행하는 것</strong>이다.
+CPU에서는 여러 코어가 각자 작업을 맡아 실행하는 경우를 생각하면 된다.</p>
+<p>요리사 두 명이 한 명은 라면을 끓이고, 다른 한 명은 김밥을 만드는 것과 같다. 두 사람이 같은 시간에 각자 일을 하고 있는 것이다.</p>
+<h3 id="왜-이런-개념이-탄생했는가-1">왜 이런 개념이 탄생했는가?</h3>
+<p>한 코어가 처리할 수 있는 작업량에는 한계가 있기 때문이다.
+일을 나눌 수 있다면 여러 코어가 함께 처리해서 전체 작업 시간을 줄일 수 있다.</p>
+<p>사진 100장의 크기를 줄인다고 생각해보자. 한 코어가 전부 처리하는 대신, 두 코어가 50장씩 맡으면 여러 사진을 동시에 처리할 수 있다.</p>
+<h3 id="무슨-원리로-작동하는가-1">무슨 원리로 작동하는가?</h3>
+<h4 id="작업-분배">작업 분배</h4>
+<p>프로그램이 일을 나눠 실행하도록 구성하고, 운영체제가 실행 가능한 스레드 등을 여러 코어에 배치한다.
+사진 1<del>50장은 코어 1이, 51</del>100장은 코어 2가 처리하는 식이다.</p>
+<p>서로 다른 프로그램이 각 코어에서 실행될 수도 있다. 반드시 하나의 큰 작업을 쪼개야만 병렬성이 생기는 것은 아니다.</p>
+<p><strong>코어가 많으면 알아서 나눠지는가?</strong></p>
+<p>아니다. 보통의 단일 스레드 프로그램이 코어 수만큼 자동으로 나뉘지는 않는다. 프로그램이나 라이브러리가 일을 나눠 실행하도록 만들어져 있어야한다.</p>
+<h4 id="작업-완료와-결과-확인">작업 완료와 결과 확인</h4>
+<p>나눠 맡긴 일이 모두 끝나야 전체 결과를 사용할 수 있다.
+한 코어가 사진 50장을 먼저 처리했더라도, 다른 코어의 작업이 남아 있다면 100장 전체가 완료된 것은 아니다.</p>
+<p><strong>코어 두 개면 두 배 빨라지는가?</strong></p>
+<p>꼭 그렇지는 않다. 일을 나누고 결과를 모으는 데도 시간이 들고, 앞 작업이 끝나야 시작할 수 있는 부분은 나눠서 실행하기 어렵다.</p>
+<hr>
+<h2 id="동시성과-병렬성은-무엇이-다른가">동시성과 병렬성은 무엇이 다른가?</h2>
+<p>동시성은 여러 작업의 진행을 함께 다루는 개념이고, 병렬성은 여러 작업이 같은 순간에 실행되는 것이다.</p>
+<p>요리사 한 명이 라면과 김밥을 번갈아 준비하면 동시성의 예시가 된다.
+요리사 두 명이 각각 라면과 김밥을 만들면 병렬성의 예시가 된다.</p>
+<p><strong>둘을 함께 사용할 수도 있는가?</strong></p>
+<p>그렇다. 요리사 두 명이 각자 여러 주문을 번갈아 처리하면 둘 다 적용된다. 동시성이 싱글 코어에만 해당하는 것은 아니다.</p>
+<h3 id="같은-데이터를-수정할-때의-문제">같은 데이터를 수정할 때의 문제</h3>
+<p>두 작업이 같은 수량을 수정한다고 생각해보자.
+둘 다 0을 읽고 각자 1을 더해 저장하면, 두 번 더했는데 결과는 1이 될 수 있다.</p>
+<p>이처럼 실행 순서에 따라 결과가 잘못될 수 있는 상황을 경쟁 상태(Race Condition)라고 한다. 이를 막으려면 작업 사이의 접근 순서나 실행 시점을 맞추는 동기화(Synchronization)가 필요하다.</p>
+<p>예를 들어 한 작업이 수량을 수정하는 동안 다른 작업은 기다리게 할 수 있다. 이때 사용하는 방법 중 하나가 잠금(Lock)이다.</p>
+<p><strong>싱글 코어에서도 생기는가?</strong></p>
+<p>그렇다. 한 작업이 값을 읽고 저장하기 전에 다른 작업으로 전환될 수 있기 때문이다.</p>
+<h3 id="참고-자료">참고 자료</h3>
+<ul>
+<li><a href="https://go.dev/blog/waza-talk">Go 공식 블로그 — 동시성과 병렬성의 차이</a></li>
+<li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf">OSTEP — 스레드와 동시성 입문</a></li>
+</ul></div></article><aside class="reader-rail"><nav aria-labelledby="reader-toc-title"><p id="reader-toc-title">목차</p><ol class="reader-toc-list"><li><a href="#concurrency-동시성" data-reader-target="concurrency-동시성">Concurrency (동시성)</a></li><li class="reader-toc-sub"><a href="#왜-이런-개념이-탄생했는가" data-reader-target="왜-이런-개념이-탄생했는가">왜 이런 개념이 탄생했는가?</a></li><li class="reader-toc-sub"><a href="#무슨-원리로-작동하는가" data-reader-target="무슨-원리로-작동하는가">무슨 원리로 작동하는가?</a></li><li><a href="#parallelism-병렬성" data-reader-target="parallelism-병렬성">Parallelism (병렬성)</a></li><li class="reader-toc-sub"><a href="#왜-이런-개념이-탄생했는가-1" data-reader-target="왜-이런-개념이-탄생했는가-1">왜 이런 개념이 탄생했는가?</a></li><li class="reader-toc-sub"><a href="#무슨-원리로-작동하는가-1" data-reader-target="무슨-원리로-작동하는가-1">무슨 원리로 작동하는가?</a></li><li><a href="#동시성과-병렬성은-무엇이-다른가" data-reader-target="동시성과-병렬성은-무엇이-다른가">동시성과 병렬성은 무엇이 다른가?</a></li><li class="reader-toc-sub"><a href="#같은-데이터를-수정할-때의-문제" data-reader-target="같은-데이터를-수정할-때의-문제">같은 데이터를 수정할 때의 문제</a></li><li class="reader-toc-sub"><a href="#참고-자료" data-reader-target="참고-자료">참고 자료</a></li></ol></nav></aside></main><script type="module">var e=document.querySelector(`.reader-back`),t=document.referrer&&new URL(document.referrer);e&&t&&t.origin===location.origin&&t.pathname!==location.pathname&&(e.href=t.href,e.addEventListener(`click`,e=>{e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||history.length<=1||(e.preventDefault(),history.back())}));var n=Array.from(document.querySelectorAll(`[data-reader-target]`)),r=new Map;for(let e of n){let t=e.dataset.readerTarget,n=r.get(t)??[];n.push(e),r.set(t,n),e.addEventListener(`click`,n=>{if(n.ctrlKey||n.metaKey||n.shiftKey||n.altKey)return;let r=document.getElementById(t);r&&(n.preventDefault(),e.closest(`details`)?.removeAttribute(`open`),history.replaceState(history.state,``,e.hash),r.setAttribute(`tabindex`,`-1`),r.focus({preventScroll:!0}),r.scrollIntoView({block:`start`}))})}var i=Array.from(r.keys(),e=>document.getElementById(e)).filter(e=>e!==null);if(i.length>0){let e=document.querySelector(`.reader-rail .reader-toc-list`),t=``,n=!1;function a(){n=!1;let a=i[0],o=Math.min(140,innerHeight/4);for(let e of i){if(e.getBoundingClientRect().top>o)break;a=e}scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2&&(a=i[i.length-1]),t!==a.id&&(r.get(t)?.forEach(e=>e.removeAttribute(`aria-current`)),t=a.id,r.get(t)?.forEach(t=>{if(t.setAttribute(`aria-current`,`location`),!e?.contains(t)||e.clientHeight===0)return;let n=t.getBoundingClientRect().top-e.getBoundingClientRect().top;(n<0||n+t.offsetHeight>e.clientHeight)&&(e.scrollTop+=n-e.clientHeight/2)}))}function o(){n||(n=!0,requestAnimationFrame(a))}document.addEventListener(`scroll`,o,{passive:!0}),window.addEventListener(`resize`,o),window.addEventListener(`pageshow`,o),a()}</script></body></html>

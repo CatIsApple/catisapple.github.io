@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=study&topic=computer-architecture&group=storage-devices#articles";
+const legacyGroups = [];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=study&amp;topic=computer-architecture&amp;group=storage-devices#articles"></noscript></head><body><a href="/?section=study&amp;topic=computer-architecture&amp;group=storage-devices#articles">홈의 글 목록으로 이동</a></body></html>

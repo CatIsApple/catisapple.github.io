@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=study&topic=data-structures-algorithms#articles";
+const legacyGroups = [{"name":"배열·연결 리스트","slug":"arrays-and-linked-lists"},{"name":"스택·큐·해시","slug":"stacks-queues-and-hashing"},{"name":"트리·힙","slug":"trees-and-heaps"},{"name":"정렬·탐색","slug":"sorting-and-searching"},{"name":"시간·공간 복잡도","slug":"time-and-space-complexity"},{"name":"알고리즘 기본","slug":"algorithm-basics"},{"name":"그래프","slug":"graphs"},{"name":"알고리즘 설계 기법","slug":"algorithm-design"},{"name":"문자열·집합 구조","slug":"strings-and-set-structures"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=study&amp;topic=data-structures-algorithms#articles"></noscript></head><body><a href="/?section=study&amp;topic=data-structures-algorithms#articles">홈의 글 목록으로 이동</a></body></html>

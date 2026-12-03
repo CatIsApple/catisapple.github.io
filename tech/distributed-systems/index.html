@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=tech&topic=distributed-systems#articles";
+const legacyGroups = [{"name":"분산 시스템 기본","slug":"distributed-systems-basics"},{"name":"통신·RPC","slug":"communication-and-rpc"},{"name":"재시도·멱등성","slug":"retries-and-idempotency"},{"name":"시간·순서","slug":"time-and-ordering"},{"name":"일관성·CAP","slug":"consistency-and-cap"},{"name":"복제","slug":"replication"},{"name":"합의·리더 선출","slug":"consensus-and-leader-election"},{"name":"파티셔닝·샤딩","slug":"partitioning-and-sharding"},{"name":"메시지 큐·스트림","slug":"message-queues-and-streams"},{"name":"캐시","slug":"caching"},{"name":"서비스 구조","slug":"service-architecture"},{"name":"분산 트랜잭션","slug":"distributed-transactions"},{"name":"확장성·복원력","slug":"scalability-and-resilience"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=tech&amp;topic=distributed-systems#articles"></noscript></head><body><a href="/?section=tech&amp;topic=distributed-systems#articles">홈의 글 목록으로 이동</a></body></html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"><title>홈의 글 목록으로 이동 · daon.log</title><script>(function(){const destination = "/?section=tech&topic=computer-networks#articles";
+const legacyGroups = [{"name":"무선 네트워크","slug":"wireless-networking"},{"name":"IP·라우팅","slug":"ip-and-routing"},{"name":"전송 제어 프로토콜","slug":"tcp"},{"name":"도메인 이름 시스템","slug":"dns"},{"name":"하이퍼텍스트 전송 프로토콜","slug":"http"},{"name":"소켓","slug":"sockets"},{"name":"네트워크 기본·TCP/IP 계층","slug":"network-basics-and-tcp-ip"},{"name":"이더넷·LAN","slug":"ethernet-and-lan"},{"name":"네트워크 장비","slug":"network-devices"},{"name":"IP 주소와 서브넷","slug":"ip-addressing-and-subnetting"},{"name":"사용자 데이터그램 프로토콜","slug":"udp"},{"name":"전송 계층 보안·보안 HTTP","slug":"tls-and-https"},{"name":"프록시·로드 밸런서·CDN","slug":"proxies-load-balancers-and-cdn"},{"name":"네트워크 진단","slug":"network-diagnostics"}];
+
+      const url = new URL(destination, location.origin);
+      const previousGroup = new URLSearchParams(location.search).get('group');
+      const group = legacyGroups.find((item) => item.slug === previousGroup || item.name === previousGroup);
+      if (group) url.searchParams.set('group', group.slug);
+      location.replace(url.href);
+    })();</script><noscript><meta http-equiv="refresh" content="0;url=/?section=tech&amp;topic=computer-networks#articles"></noscript></head><body><a href="/?section=tech&amp;topic=computer-networks#articles">홈의 글 목록으로 이동</a></body></html>
